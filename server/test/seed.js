@@ -11,9 +11,9 @@ async function j(method, path, body, token, form) {
   return (await fetch(B + path, { method, headers, body: payload })).json();
 }
 (async () => {
-  await j("POST", "/auth/register", { name: "Trần Minh Long", email: "long@gmail.com", password: "matkhau123" });
-  const { token } = await j("POST", "/auth/verify-email", { email: "long@gmail.com", code: otp() });
-  await j("PUT", "/auth/me", { phone: "0912345678", zalo: "0912345678", area: "KTX Học viện Ngân hàng" }, token);
+  await j("POST", "/auth/register", { name: "Người dùng mẫu", email: "mau@example.com", password: "matkhau123" });
+  const { token } = await j("POST", "/auth/verify-email", { email: "mau@example.com", code: otp() });
+  await j("PUT", "/auth/me", { area: "KTX" }, token);
   const items = [
     ["Giáo trình Kinh tế lượng", "Sách sạch, không ghi chép, bìa còn mới", 40000, "Giáo trình, sách", "Như mới", "KTX Học viện"],
     ["Quạt điện Senko còn tốt", "Dùng một năm, chạy êm, còn bảo hành 3 tháng", 150000, "Đồ điện, gia dụng", "Đã qua sử dụng", "Chùa Bộc"],

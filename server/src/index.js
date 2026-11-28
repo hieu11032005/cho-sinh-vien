@@ -29,6 +29,7 @@ async function seedSchools() {
 async function main() {
   await connectDb();
   await seedSchools();
+  if (process.env.SEED_DEMO === "1") await require("./demo").seedDemo();
   const app = express();
   app.use(cors({ origin: process.env.CLIENT_ORIGIN || true }));
   app.use(express.json({ limit: "1mb" }));

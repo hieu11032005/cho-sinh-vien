@@ -1,0 +1,40 @@
+// Dữ liệu mẫu cho buổi trình diễn (bật bằng SEED_DEMO=1)
+const fs = require("fs");
+const path = require("path");
+const bcrypt = require("bcryptjs");
+const User = require("./models/User");
+const Listing = require("./models/Listing");
+const School = require("./models/School");
+const { LOCAL_DIR } = require("./lib/upload");
+
+const IMG_DIR = path.join(__dirname, "..", "test");
+const PASSWORD = "matkhau123";
+
+async function seedDemo() {
+  if (await User.exists({ email: "admin@demo.local" })) return;
+  let school = await School.findOne({ active: true });
+  if (!school) school = await School.create({ name: "Học viện Ngân hàng", emailDomain: "hvnh.edu.vn" });
+  const hash = await bcrypt.hash(PASSWORD, 10);
+  await User.create({ name: "Quản trị viên", email: "admin@demo.local", passwordHash: hash, emailVerified: true, role: "admin" });
+  const seller = await User.create({
+    name: "Người dùng mẫu", email: "mau@demo.local", passwordHash: hash, emailVerified: true, area: "KTX",
+    studentVerified: !!school, school: school ? school._id : null,
+  });
+  fs.mkdirSync(LOCAL_DIR, { recursive: true });
+  const items = [
+    ["Giáo trình Kinh tế lượng", "Sách sạch, không ghi chép, bìa còn mới", 40000, "Giáo trình, sách", "Như mới", "KTX Học viện", "giao-trinh.jpg"],
+    ["Quạt điện Senko còn tốt", "Dùng một năm, chạy êm, còn bảo hành 3 tháng", 150000, "Đồ điện, gia dụng", "Đã qua sử dụng", "Chùa Bộc", "quat.jpg"],
+    ["Xe đạp Thống Nhất", "Xe đi học, phanh tốt, lốp mới thay", 650000, "Xe đạp, xe máy", "Cũ, còn dùng tốt", "Khương Trung", "xe-dap.jpg"],
+    ["Nồi cơm điện Sharp 1L", "Nấu cơm ngon, không bị dính", 120000, "Đồ điện, gia dụng", "Đã qua sử dụng", "KTX Học viện", "noi-com.jpg"],
+  ];
+  for (const [title, description, price, category, condition, area, img] of items) {
+    const name = `demo-${img}`;
+    fs.copyFileSync(path.join(IMG_DIR, img), path.join(LOCAL_DIR, name));
+    await Listing.create({ title, description, price, category, condition, area, image: `/uploads/${name}`, seller: seller._id, school: seller.school });
+  }
+  console.log("\nDữ liệu mẫu đã sẵn sàng. Tài khoản đăng nhập thử:");
+  console.log(`  Quản trị viên : admin@demo.local / ${PASSWORD}`);
+  console.log(`  Người dùng    : mau@demo.local   / ${PASSWORD}\n`);
+}
+
+module.exports = { seedDemo };
