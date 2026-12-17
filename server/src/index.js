@@ -31,6 +31,8 @@ async function main() {
   await seedSchools();
   if (process.env.SEED_DEMO === "1") await require("./demo").seedDemo();
   const app = express();
+  // Chạy sau proxy/tunnel: lấy đúng IP người dùng để giới hạn số lần thử theo từng người
+  if (process.env.TRUST_PROXY) app.set("trust proxy", 1);
   app.use(cors({ origin: process.env.CLIENT_ORIGIN || true }));
   app.use(express.json({ limit: "1mb" }));
   app.use(optionalAuth);

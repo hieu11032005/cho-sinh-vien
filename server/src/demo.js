@@ -15,7 +15,9 @@ async function seedDemo() {
   let school = await School.findOne({ active: true });
   if (!school) school = await School.create({ name: "Học viện Ngân hàng", emailDomain: "hvnh.edu.vn" });
   const hash = await bcrypt.hash(PASSWORD, 10);
-  await User.create({ name: "Quản trị viên", email: "admin@demo.local", passwordHash: hash, emailVerified: true, role: "admin" });
+  // Khi mở link công khai, đặt DEMO_ADMIN_PASSWORD để tài khoản quản trị không dùng mật khẩu mẫu
+  const adminHash = process.env.DEMO_ADMIN_PASSWORD ? await bcrypt.hash(process.env.DEMO_ADMIN_PASSWORD, 10) : hash;
+  await User.create({ name: "Quản trị viên", email: "admin@demo.local", passwordHash: adminHash, emailVerified: true, role: "admin" });
   const seller = await User.create({
     name: "Người dùng mẫu", email: "mau@demo.local", passwordHash: hash, emailVerified: true, area: "KTX",
     studentVerified: !!school, school: school ? school._id : null,
@@ -45,7 +47,7 @@ async function seedDemo() {
     await Listing.create({ title, description, price, category, condition, area, image: `/uploads/${name}`, seller: who._id, school: who.school || null });
   }
   console.log("\nDữ liệu mẫu đã sẵn sàng. Tài khoản đăng nhập thử:");
-  console.log(`  Quản trị viên : admin@demo.local / ${PASSWORD}`);
+  console.log(`  Quản trị viên : admin@demo.local / ${process.env.DEMO_ADMIN_PASSWORD ? "(mật khẩu riêng)" : PASSWORD}`);
   console.log(`  Người dùng    : mau@demo.local   / ${PASSWORD}\n`);
 }
 
