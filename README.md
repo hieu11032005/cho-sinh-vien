@@ -43,3 +43,13 @@ node test/smoke.js http://localhost:4000 <đường dẫn file log của máy ch
 | F05 – F09 | Đăng, sửa, xoá tin; đổi trạng thái, tự ẩn sau 30 ngày; trang chủ; chi tiết | `server/src/routes/listings.js`, `ListingForm.jsx`, `MyListings.jsx`, `Home.jsx`, `Detail.jsx` |
 | F10 – F12 | Tìm không dấu, lọc, sắp xếp, phân trang | `server/src/routes/listings.js` (GET `/`), `server/src/lib/text.js`, `Home.jsx` |
 | F13 | Quản trị: gỡ tin, khoá tài khoản, danh sách trường | `server/src/routes/admin.js`, `Admin.jsx` |
+
+## Ảnh dữ liệu mẫu
+
+Ảnh trong `server/test/` dùng cho chế độ demo (`SEED_DEMO=1`):
+
+- Ảnh từ [Pexels](https://www.pexels.com/license/) (dùng miễn phí): giáo trình, quạt, xe đạp, áo khoác, giày, bàn học, đèn bàn, balo, tai nghe.
+- Ảnh từ Wikimedia Commons:
+  - Nồi cơm điện: [Rice-cooker.jpg](https://commons.wikimedia.org/wiki/File:Rice-cooker.jpg), phạm vi công cộng.
+  - Máy tính Casio: [Casio fx-580VNX.jpg](https://commons.wikimedia.org/wiki/File:Casio_fx-580VNX.jpg), tác giả Hoangnguyenngo71, giấy phép CC BY-SA 4.0.
+  - Ấm siêu tốc: [2023 Czajnik elektryczny Bosch (1).jpg](https://commons.wikimedia.org/wiki/File:2023_Czajnik_elektryczny_Bosch_(1).jpg), tác giả Jacek Halicki, giấy phép CC BY-SA 4.0.
