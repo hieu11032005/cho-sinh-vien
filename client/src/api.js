@@ -15,7 +15,12 @@ export async function api(path, { method = "GET", body, form } = {}) {
     headers["Content-Type"] = "application/json";
     payload = JSON.stringify(body);
   }
-  const res = await fetch(`${BASE}/api${path}`, { method, headers, body: payload });
+  let res;
+  try {
+    res = await fetch(`${BASE}/api${path}`, { method, headers, body: payload });
+  } catch {
+    throw new Error("Không kết nối được máy chủ. Hãy kiểm tra cửa sổ máy chủ (cửa sổ đen) còn đang mở, rồi tải lại trang.");
+  }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
     const err = new Error(data.message || "Có lỗi xảy ra, vui lòng thử lại.");
