@@ -1,7 +1,7 @@
 // F09 chi tiết tin và thông tin người bán (liên hệ chỉ hiện khi đã đăng nhập)
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { api, imageUrl, money, STATUS_LABEL } from "../api";
+import { api, imageUrl, money, onImgError, STATUS_LABEL } from "../api";
 import { useAuth } from "../auth";
 
 export default function Detail() {
@@ -15,14 +15,17 @@ export default function Detail() {
     api(`/listings/${id}`).then((d) => setItem(d.item)).catch((e) => setError(e.message));
   }, [id, user]);
 
-  if (error) return <p className="error">{error}</p>;
+  if (error) return <div className="panel center"><p className="alert">{error}</p><Link className="btn" to="/">Về trang chủ</Link></div>;
   if (!item) return <p className="muted">Đang tải…</p>;
   const s = item.seller;
 
   return (
+    <>
+    <button className="link back" onClick={() => (window.history.length > 1 ? nav(-1) : nav("/"))}>‹ Quay lại</button>
     <div className="detail">
-      <img className="detail-img" src={imageUrl(item.image)} alt={item.title} />
+      <img className="detail-img" src={imageUrl(item.image)} alt={item.title} onError={onImgError} />
       <div className="detail-info">
+        {item.status === "da_ban" && <p className="note">Món đồ này đã được bán.</p>}
         {item.status !== "dang_ban" && <span className={`badge status-${item.status}`}>{STATUS_LABEL[item.status]}</span>}
         <h1>{item.title}</h1>
         <div className="price big">{money(item.price)}</div>
@@ -43,6 +46,7 @@ export default function Detail() {
               <li>Email: <a href={`mailto:${s.email}`}>{s.email}</a></li>
               {s.phone && <li>Điện thoại: <a href={`tel:${s.phone}`}>{s.phone}</a></li>}
               {s.zalo && <li>Zalo: <a href={`https://zalo.me/${s.zalo}`} target="_blank" rel="noreferrer">{s.zalo}</a></li>}
+              {!s.phone && !s.zalo && !item.isOwner && <li className="muted">Người bán chưa công khai số điện thoại/Zalo, hãy liên hệ qua email.</li>}
             </ul>
           ) : (
             <p className="muted"><Link to="/dang-nhap">Đăng nhập</Link> để xem thông tin liên hệ người bán.</p>
@@ -53,5 +57,6 @@ export default function Detail() {
         )}
       </div>
     </div>
+    </>
   );
 }

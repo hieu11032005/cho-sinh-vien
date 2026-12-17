@@ -19,4 +19,5 @@ async function sendMail(to, subject, text) {
   await transporter.sendMail({ from: process.env.MAIL_FROM || process.env.SMTP_USER, to, subject, text });
 }
 
-module.exports = { sendMail };
+const mailDev = () => !transporter;
+module.exports = { sendMail, mailDev };

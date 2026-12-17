@@ -1,6 +1,7 @@
 // F05 – F12: đăng tin, sửa/xoá, đổi trạng thái, trang chủ, chi tiết, tìm kiếm, lọc, sắp xếp, phân trang
 const router = require("express").Router();
 const Listing = require("../models/Listing");
+const User = require("../models/User");
 const { CATEGORIES, CONDITIONS, LIFETIME_DAYS } = Listing;
 const { requireAuth } = require("../lib/auth");
 const { upload, saveImage } = require("../lib/upload");
@@ -34,14 +35,19 @@ function validate(body, partial = false) {
   if (need("title")) {
     out.title = String(body.title || "").trim();
     if (out.title.length < 5) return { error: "Tiêu đề cần ít nhất 5 ký tự." };
+    if (out.title.length > 100) return { error: "Tiêu đề tối đa 100 ký tự." };
   }
   if (need("description")) {
     out.description = String(body.description || "").trim();
     if (out.description.length < 10) return { error: "Mô tả cần ít nhất 10 ký tự, nêu rõ tình trạng đồ." };
+    if (out.description.length > 2000) return { error: "Mô tả tối đa 2000 ký tự." };
   }
   if (need("price")) {
     out.price = Number(body.price);
-    if (!Number.isFinite(out.price) || out.price < 0) return { error: "Giá không hợp lệ." };
+    if (String(body.price ?? "").trim() === "" || !Number.isFinite(out.price)) return { error: "Vui lòng nhập giá bằng số." };
+    if (out.price < 0) return { error: "Giá không được âm." };
+    if (!Number.isInteger(out.price)) return { error: "Giá phải là số nguyên (đồng)." };
+    if (out.price > 100000000) return { error: "Giá tối đa 100.000.000 đồng; hãy kiểm tra lại số 0." };
   }
   if (need("category")) {
     if (!CATEGORIES.includes(body.category)) return { error: "Vui lòng chọn danh mục." };
@@ -54,6 +60,7 @@ function validate(body, partial = false) {
   if (need("area")) {
     out.area = String(body.area || "").trim();
     if (!out.area) return { error: "Vui lòng nhập khu vực giao dịch." };
+    if (out.area.length > 80) return { error: "Khu vực tối đa 80 ký tự." };
   }
   return { data: out };
 }
@@ -66,11 +73,17 @@ router.get("/", async (req, res) => {
   const { keyword, category, minPrice, maxPrice, area, school, sort } = req.query;
   if (keyword && normalize(keyword)) q.searchText = { $regex: escapeRegex(normalize(keyword)) };
   if (category && CATEGORIES.includes(category)) q.category = category;
+  const lo = Number(minPrice), hi = Number(maxPrice);
+  if ((minPrice && !Number.isFinite(lo)) || (maxPrice && !Number.isFinite(hi))) return res.status(400).json({ message: "Khoảng giá phải là số." });
+  if (minPrice && maxPrice && lo > hi) return res.status(400).json({ message: "\"Giá từ\" đang lớn hơn \"Giá đến\"." });
   if (minPrice || maxPrice) {
     q.price = {};
-    if (minPrice) q.price.$gte = Number(minPrice);
-    if (maxPrice) q.price.$lte = Number(maxPrice);
+    if (minPrice) q.price.$gte = lo;
+    if (maxPrice) q.price.$lte = hi;
   }
+  // Ẩn tin của tài khoản đã bị khoá
+  const lockedIds = await User.find({ locked: true }).distinct("_id");
+  if (lockedIds.length) q.seller = { $nin: lockedIds };
   if (area) q.area = { $regex: escapeRegex(String(area).trim()), $options: "i" };
   if (school) q.school = school;
   const sorts = { newest: { createdAt: -1 }, price_asc: { price: 1, createdAt: -1 }, price_desc: { price: -1, createdAt: -1 } };
@@ -90,10 +103,10 @@ router.get("/mine", requireAuth, async (req, res) => {
 // F09: chi tiết tin
 router.get("/:id", async (req, res) => {
   const l = await Listing.findById(req.params.id).populate("seller", SELLER_FIELDS).populate("school", "name").catch(() => null);
-  if (!l) return res.status(404).json({ message: "Không tìm thấy tin." });
+  if (!l || !l.seller) return res.status(404).json({ message: "Không tìm thấy tin. Có thể tin đã bị xoá." });
   const isOwner = req.user && String(req.user._id) === String(l.seller._id);
   const isAdmin = req.user && req.user.role === "admin";
-  const visible = l.status === "dang_ban" || l.status === "da_ban";
+  const visible = (l.status === "dang_ban" || l.status === "da_ban") && !l.seller.locked;
   if (!visible && !isOwner && !isAdmin) return res.status(404).json({ message: "Tin không còn hiển thị." });
   res.json({ item: shape(l, req.user) });
 });

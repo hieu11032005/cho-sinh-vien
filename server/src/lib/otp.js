@@ -34,7 +34,8 @@ async function checkOtp(user, purpose, code) {
   if (!ok) {
     otp.attempts += 1;
     await otp.save();
-    throw new Error("Mã không đúng.");
+    const left = MAX_ATTEMPTS - otp.attempts;
+    throw new Error(left > 0 ? `Mã không đúng, bạn còn ${left} lần thử.` : "Mã không đúng. Bạn đã hết lượt thử, hãy bấm Gửi lại mã.");
   }
   await otp.deleteOne();
   return otp;

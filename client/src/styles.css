@@ -84,3 +84,22 @@ label input, label select, label textarea { margin-top: 4px; }
   .nav { gap: 10px; }
   .table { display: block; overflow-x: auto; }
 }
+
+/* Thông báo và kiểm tra dữ liệu nhập */
+.toasts { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; gap: 8px; z-index: 100; max-width: 360px; }
+.toast { padding: 12px 16px; border-radius: 10px; color: #fff; font-size: 14px; box-shadow: 0 6px 20px rgba(0,0,0,.15); animation: toast-in .2s ease-out; }
+.toast-ok { background: var(--green); }
+.toast-err { background: var(--red); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.alert { background: #fdecea; border: 1px solid #f5c6c0; color: var(--red); padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+.note { background: #fff8e1; border: 1px solid #f3dd98; color: #7a5b00; padding: 10px 12px; border-radius: 8px; font-size: 14px; }
+.field-error { color: var(--red); font-size: 13px; margin: -4px 0 10px; }
+.hint { margin: -4px 0 10px; font-size: 13px; }
+input.invalid, select.invalid, textarea.invalid { border-color: var(--red); background: #fffafa; }
+.count { float: right; color: var(--muted); font-size: 12px; font-weight: normal; }
+.pw { position: relative; }
+.pw input { padding-right: 52px; }
+.pw-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); font-size: 13px; }
+.empty { text-align: center; padding: 32px 12px; background: var(--card); border: 1px dashed var(--line); border-radius: 12px; }
+.center { text-align: center; }
+.back { margin-bottom: 12px; display: inline-block; }

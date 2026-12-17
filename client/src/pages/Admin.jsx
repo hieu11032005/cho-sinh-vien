@@ -2,6 +2,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, money, STATUS_LABEL } from "../api";
+import { useToast } from "../toast";
 
 export default function Admin() {
   const [tab, setTab] = useState("listings");
@@ -11,6 +12,7 @@ export default function Admin() {
   const [schools, setSchools] = useState([]);
   const [school, setSchool] = useState({ name: "", emailDomain: "" });
   const [error, setError] = useState("");
+  const toast = useToast();
 
   const load = () => {
     api("/admin/stats").then(setStats).catch((e) => setError(e.message));
@@ -20,10 +22,12 @@ export default function Admin() {
   };
   useEffect(load, []);
 
-  const run = (p) => p.then(load).catch((e) => setError(e.message));
+  const run = (p, done) => p.then(() => { if (done) toast(done); load(); }).catch((e) => toast(e.message, "err"));
   const removeListing = (id) => {
     const reason = prompt("Lý do gỡ tin:", "Vi phạm quy định đăng tin");
-    if (reason !== null) run(api(`/admin/listings/${id}`, { method: "PATCH", body: { action: "remove", reason } }));
+    if (reason === null) return;
+    if (!reason.trim()) return toast("Cần ghi lý do gỡ tin để người bán biết.", "err");
+    run(api(`/admin/listings/${id}`, { method: "PATCH", body: { action: "remove", reason } }), "Đã gỡ tin khỏi trang chủ.");
   };
 
   return (
@@ -49,7 +53,7 @@ export default function Admin() {
                 <td>{STATUS_LABEL[l.status]}</td>
                 <td>
                   {l.status === "bi_go"
-                    ? <button className="btn btn-sm" onClick={() => run(api(`/admin/listings/${l._id}`, { method: "PATCH", body: { action: "restore" } }))}>Khôi phục</button>
+                    ? <button className="btn btn-sm" onClick={() => run(api(`/admin/listings/${l._id}`, { method: "PATCH", body: { action: "restore" } }), "Đã khôi phục tin.")}>Khôi phục</button>
                     : <button className="btn btn-sm danger" onClick={() => removeListing(l._id)}>Gỡ</button>}
                 </td>
               </tr>
@@ -68,7 +72,7 @@ export default function Admin() {
                 <td>{u.email}</td>
                 <td>{u.studentVerified ? "✓" : ""}</td>
                 <td>{u.role !== "admin" && (
-                  <button className={`btn btn-sm ${u.locked ? "" : "danger"}`} onClick={() => run(api(`/admin/users/${u.id}`, { method: "PATCH", body: { locked: !u.locked } }))}>
+                  <button className={`btn btn-sm ${u.locked ? "" : "danger"}`} onClick={() => { if (!u.locked && !confirm(`Khoá tài khoản ${u.email}? Người này sẽ không đăng nhập được và các tin của họ bị ẩn.`)) return; run(api(`/admin/users/${u.id}`, { method: "PATCH", body: { locked: !u.locked } }), u.locked ? "Đã mở khoá tài khoản." : "Đã khoá tài khoản."); }}>
                     {u.locked ? "Mở khoá" : "Khoá"}
                   </button>
                 )}</td>
@@ -82,9 +86,9 @@ export default function Admin() {
         <div className="panel wide">
           <p className="muted">Thêm trường mới bằng tên và đuôi email sinh viên; không cần sửa mã nguồn.</p>
           <ul>{schools.map((s) => (
-            <li key={s._id}>{s.name} – @{s.emailDomain} <button className="link" onClick={() => run(api(`/admin/schools/${s._id}`, { method: "DELETE" }))}>Ẩn</button></li>
+            <li key={s._id}>{s.name} – @{s.emailDomain} <button className="link" onClick={() => run(api(`/admin/schools/${s._id}`, { method: "DELETE" }), "Đã ẩn trường.")}>Ẩn</button></li>
           ))}</ul>
-          <form className="two" onSubmit={(e) => { e.preventDefault(); run(api("/admin/schools", { method: "POST", body: school })).then(() => setSchool({ name: "", emailDomain: "" })); }}>
+          <form className="two" onSubmit={(e) => { e.preventDefault(); run(api("/admin/schools", { method: "POST", body: school }), "Đã thêm trường.").then(() => setSchool({ name: "", emailDomain: "" })); }}>
             <input placeholder="Tên trường" value={school.name} onChange={(e) => setSchool({ ...school, name: e.target.value })} required />
             <input placeholder="Đuôi email, ví dụ hvnh.edu.vn" value={school.emailDomain} onChange={(e) => setSchool({ ...school, emailDomain: e.target.value })} required />
             <button className="btn btn-primary">Thêm trường</button>
