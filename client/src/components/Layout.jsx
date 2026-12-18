@@ -8,13 +8,13 @@ export default function Layout() {
     <>
       <header className="topbar">
         <div className="container topbar-inner">
-          <Link to="/" className="brand">Chợ Sinh Viên</Link>
+          <Link to="/" className="brand"><span className="brand-logo">🛍️</span>Chợ <span>Sinh Viên</span></Link>
           <nav className="nav">
             {user ? (
               <>
                 <NavLink to="/dang-tin" className="btn btn-primary btn-sm">Đăng tin</NavLink>
                 <NavLink to="/tin-cua-toi">Tin của tôi</NavLink>
-                <NavLink to="/ho-so">{user.name.split(" ").pop()}</NavLink>
+                <NavLink to="/ho-so"><span className="avatar">{user.name.trim().split(" ").pop()[0].toUpperCase()}</span>{user.name.split(" ").pop()}</NavLink>
                 {user.role === "admin" && <NavLink to="/quan-tri">Quản trị</NavLink>}
                 <button className="link" onClick={() => { signOut(); nav("/"); }}>Đăng xuất</button>
               </>
@@ -30,7 +30,7 @@ export default function Layout() {
       <main className="container main">
         <Outlet />
       </main>
-      <footer className="footer container muted">Chợ Sinh Viên – nền tảng trao đổi đồ cũ dành cho sinh viên · Nhóm 16</footer>
+      <footer className="footer">Chợ Sinh Viên – nền tảng trao đổi đồ cũ dành cho sinh viên · Nhóm 16 · {new Date().getFullYear()}</footer>
     </>
   );
 }

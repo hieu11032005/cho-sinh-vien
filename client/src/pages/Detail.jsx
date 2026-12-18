@@ -40,16 +40,16 @@ export default function Detail() {
         <p className="desc">{item.description}</p>
 
         <div className="seller">
-          <strong>{s.name}</strong> {s.studentVerified && <span className="verified">✓ Sinh viên đã xác thực{s.school?.name ? ` – ${s.school.name}` : ""}</span>}
+          <div className="seller-head"><span className="avatar">{(s.name || "?").trim().split(" ").pop()[0].toUpperCase()}</span><div><strong>{s.name}</strong><div>{s.studentVerified ? <span className="pill-verified">✓ Sinh viên đã xác thực{s.school?.name ? ` – ${s.school.name}` : ""}</span> : <span className="meta">Chưa xác thực sinh viên</span>}</div></div></div>
           {user ? (
             <ul className="contact">
-              <li>Email: <a href={`mailto:${s.email}`}>{s.email}</a></li>
-              {s.phone && <li>Điện thoại: <a href={`tel:${s.phone}`}>{s.phone}</a></li>}
-              {s.zalo && <li>Zalo: <a href={`https://zalo.me/${s.zalo}`} target="_blank" rel="noreferrer">{s.zalo}</a></li>}
+              {s.phone && <li><a className="btn btn-primary" href={`tel:${s.phone}`}>📞 Gọi {s.phone}</a></li>}
+              {s.zalo && <li><a className="btn" href={`https://zalo.me/${s.zalo}`} target="_blank" rel="noreferrer">💬 Nhắn Zalo {s.zalo}</a></li>}
+              <li><a className="btn" href={`mailto:${s.email}`}>✉️ {s.email}</a></li>
               {!s.phone && !s.zalo && !item.isOwner && <li className="muted">Người bán chưa công khai số điện thoại/Zalo, hãy liên hệ qua email.</li>}
             </ul>
           ) : (
-            <p className="muted"><Link to="/dang-nhap">Đăng nhập</Link> để xem thông tin liên hệ người bán.</p>
+            <p className="note" style={{ marginTop: 12 }}>🔒 <Link to="/dang-nhap">Đăng nhập</Link> để xem số điện thoại, Zalo của người bán.</p>
           )}
         </div>
         {item.isOwner && (

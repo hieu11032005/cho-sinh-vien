@@ -4,6 +4,8 @@ import { useSearchParams } from "react-router-dom";
 import { api } from "../api";
 import ListingCard from "../components/ListingCard";
 
+const ICON = { "Giáo trình, sách": "📚", "Đồ điện, gia dụng": "🔌", "Quần áo, giày dép": "👕", "Xe đạp, xe máy": "🚲", "Đồ dùng phòng trọ": "🛏️", "Dụng cụ học tập": "🎒", "Khác": "📦" };
+
 export default function Home() {
   const [params, setParams] = useSearchParams();
   const [meta, setMeta] = useState({ categories: [] });
@@ -37,10 +39,21 @@ export default function Home() {
 
   return (
     <>
-      <form className="search" onSubmit={apply}>
-        <input className="grow" placeholder="Tìm đồ cũ: giáo trình, quạt, xe đạp…" value={form.keyword || ""} onChange={set("keyword")} />
-        <button className="btn btn-primary">Tìm</button>
-      </form>
+      <section className="hero">
+        <h1>Đồ cũ sinh viên – rẻ, gần, tin cậy</h1>
+        <p>Mua bán giáo trình, đồ điện, xe đạp, đồ phòng trọ ngay quanh ký túc xá. Gõ không dấu cũng tìm được.</p>
+        <form className="search" onSubmit={apply}>
+          <input className="grow" placeholder="Bạn cần tìm gì? Ví dụ: giao trinh, quat, xe dap…" value={form.keyword || ""} onChange={set("keyword")} />
+          <button className="btn btn-primary">🔍 Tìm</button>
+        </form>
+        <div className="hero-stats"><span>✓ Người bán xác thực bằng email trường</span><span>🔒 Ẩn số điện thoại với người lạ</span><span>⏱ Tin tự ẩn sau 30 ngày</span></div>
+      </section>
+      <div className="chips">
+        <button type="button" className={`chip ${!params.get("category") ? "on" : ""}`} onClick={() => { const f = { ...form, category: "" }; setForm(f); apply(null, { category: "" }); }}>✨ Tất cả</button>
+        {meta.categories.map((c) => (
+          <button type="button" key={c} className={`chip ${params.get("category") === c ? "on" : ""}`} onClick={() => { setForm({ ...form, category: c }); apply(null, { category: c }); }}>{ICON[c] || "📦"} {c}</button>
+        ))}
+      </div>
       <form className="filters" onSubmit={apply}>
         <select value={form.category || ""} onChange={set("category")}>
           <option value="">Mọi danh mục</option>
@@ -66,12 +79,12 @@ export default function Home() {
 
       {error && <p className="alert">{error}</p>}
       {!data ? (
-        error ? null : <p className="muted">Đang tải tin…</p>
+        error ? null : <div className="grid">{Array.from({ length: 8 }).map((_, i) => <div key={i} className="skeleton" />)}</div>
       ) : data.items.length === 0 ? (
-        error ? null : <div className="empty"><p>Không tìm thấy tin nào phù hợp.</p><p className="muted">Thử bỏ bớt bộ lọc, hoặc gõ từ khoá ngắn hơn (ví dụ “quat” thay cho “quạt điện Senko”).</p></div>
+        error ? null : <div className="empty"><div className="big-icon">🔎</div><p>Không tìm thấy tin nào phù hợp.</p><p className="muted">Thử bỏ bớt bộ lọc, hoặc gõ từ khoá ngắn hơn (ví dụ “quat” thay cho “quạt điện Senko”).</p></div>
       ) : (
         <>
-          <p className="muted">{data.total} tin đang bán{params.get("keyword") ? ` cho “${params.get("keyword")}”` : ""}</p>
+          <div className="result-bar"><strong>{data.total} tin đang bán{params.get("keyword") ? ` cho “${params.get("keyword")}”` : ""}</strong></div>
           <div className="grid">{data.items.map((it) => <ListingCard key={it._id} item={it} />)}</div>
           {data.pages > 1 && (
             <div className="pager">

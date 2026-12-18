@@ -33,7 +33,7 @@ export default function Admin() {
   return (
     <>
       <h1>Quản trị</h1>
-      {stats && <p className="muted">{stats.users} tài khoản · {stats.listings} tin · {stats.active} tin đang hiển thị</p>}
+      {stats && <div className="stat-row"><div className="stat"><b>{stats.users}</b>tài khoản</div><div className="stat"><b>{stats.listings}</b>tin đăng</div><div className="stat"><b>{stats.active}</b>tin đang hiển thị</div></div>}
       {error && <p className="error">{error}</p>}
       <div className="tabs">
         {[["listings", "Tin đăng"], ["users", "Tài khoản"], ["schools", "Trường"]].map(([k, v]) => (
