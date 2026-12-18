@@ -10,6 +10,8 @@ const School = require("./models/School");
 
 async function connectDb() {
   let uri = process.env.MONGODB_URI;
+  // Cho phép để mật khẩu cơ sở dữ liệu ở biến riêng MONGODB_PASSWORD, thay vào chỗ <db_password> trong chuỗi kết nối
+  if (uri && process.env.MONGODB_PASSWORD) uri = uri.replace("<db_password>", encodeURIComponent(process.env.MONGODB_PASSWORD));
   if (!uri) {
     // Chạy trên máy khi chưa có MongoDB Atlas: dùng cơ sở dữ liệu tạm trong bộ nhớ
     const { MongoMemoryServer } = require("mongodb-memory-server");
