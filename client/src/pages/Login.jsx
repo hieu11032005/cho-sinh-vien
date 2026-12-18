@@ -1,5 +1,5 @@
 // F03 đăng nhập
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { api, EMAIL_RE } from "../api";
 import { useAuth } from "../auth";
@@ -15,6 +15,8 @@ export default function Login() {
   const [errs, setErrs] = useState({});
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [demo, setDemo] = useState([]);
+  useEffect(() => { api("/listings/meta").then((m) => setDemo(m.demoAccounts || [])).catch(() => {}); }, []);
   const set = (k) => (e) => { setF({ ...f, [k]: e.target.value }); setErrs({ ...errs, [k]: "" }); setError(""); };
 
   async function submit(e) {
@@ -54,6 +56,16 @@ export default function Login() {
       {error && <p className="alert">{error}</p>}
       <button className="btn btn-primary" disabled={busy}>{busy ? "Đang đăng nhập…" : "Đăng nhập"}</button>
       <p className="muted">Chưa có tài khoản? <Link to="/dang-ky">Đăng ký</Link></p>
+      {demo.length > 0 && (
+        <div className="note" style={{ marginTop: 14 }}>
+          <strong>Tài khoản dùng thử</strong> (bấm để điền sẵn)
+          {demo.map((a) => (
+            <div key={a.email} style={{ marginTop: 6 }}>
+              <button type="button" className="link" onClick={() => { setF({ email: a.email, password: a.password }); setErrs({}); setError(""); }}>{a.email} / {a.password}</button> <span className="meta">– {a.label}</span>
+            </div>
+          ))}
+        </div>
+      )}
     </form>
   );
 }

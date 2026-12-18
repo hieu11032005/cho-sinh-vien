@@ -10,7 +10,16 @@ const { LOCAL_DIR } = require("./lib/upload");
 const IMG_DIR = path.join(__dirname, "..", "test");
 const PASSWORD = "matkhau123";
 
+// Ảnh của tin mẫu nằm trong thư mục uploads; trên máy chủ thuê ngoài thư mục này bị xoá mỗi lần khởi động lại,
+// nên lần khởi động nào cũng chép lại ảnh mẫu
+function copyDemoImages() {
+  fs.mkdirSync(LOCAL_DIR, { recursive: true });
+  for (const f of fs.readdirSync(IMG_DIR).filter((n) => n.endsWith(".jpg") && n !== "anh-mau.jpg"))
+    fs.copyFileSync(path.join(IMG_DIR, f), path.join(LOCAL_DIR, `demo-${f}`));
+}
+
 async function seedDemo() {
+  copyDemoImages();
   if (await User.exists({ email: "admin@demo.local" })) return;
   let school = await School.findOne({ active: true });
   if (!school) school = await School.create({ name: "Học viện Ngân hàng", emailDomain: "hvnh.edu.vn" });
@@ -43,7 +52,6 @@ async function seedDemo() {
   ];
   for (const [title, description, price, category, condition, area, img, who] of items) {
     const name = `demo-${img}`;
-    fs.copyFileSync(path.join(IMG_DIR, img), path.join(LOCAL_DIR, name));
     await Listing.create({ title, description, price, category, condition, area, image: `/uploads/${name}`, seller: who._id, school: who.school || null });
   }
   console.log("\nDữ liệu mẫu đã sẵn sàng. Tài khoản đăng nhập thử:");

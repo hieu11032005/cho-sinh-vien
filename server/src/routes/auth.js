@@ -8,7 +8,11 @@ const { signToken, requireAuth } = require("../lib/auth");
 const { issueOtp, checkOtp } = require("../lib/otp");
 const { mailDev } = require("../lib/mailer");
 // Khi chưa cấu hình SMTP (chạy thử trên máy), nhắc người dùng xem mã ở cửa sổ máy chủ
-const devNote = () => (mailDev() ? { devNote: "Chế độ chạy thử: chưa gửi email thật, mã xác nhận được in ở cửa sổ máy chủ (cửa sổ đen)." } : {});
+const devNote = () =>
+  !mailDev() ? {}
+  : process.env.DEMO_PUBLIC === "1"
+    ? { devNote: "Bản chạy thử trên mạng chưa bật gửi email nên không nhận được mã. Vui lòng dùng tài khoản mẫu ghi ở trang Đăng nhập." }
+    : { devNote: "Chế độ chạy thử: chưa gửi email thật, mã xác nhận được in ở cửa sổ máy chủ (cửa sổ đen)." };
 const PHONE_RE = /^(0|\+84)\d{9}$/;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;

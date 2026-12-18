@@ -65,7 +65,14 @@ function validate(body, partial = false) {
   return { data: out };
 }
 
-router.get("/meta", (_req, res) => res.json({ categories: CATEGORIES, conditions: CONDITIONS, lifetimeDays: LIFETIME_DAYS }));
+// Bản chạy thử công khai: cho trang Đăng nhập hiện sẵn tài khoản mẫu
+const DEMO_ACCOUNTS = [
+  { label: "Người bán có nhãn sinh viên", email: "mau@demo.local", password: "matkhau123" },
+  { label: "Người bán thứ hai", email: "sv@demo.local", password: "matkhau123" },
+];
+router.get("/meta", (_req, res) =>
+  res.json({ categories: CATEGORIES, conditions: CONDITIONS, lifetimeDays: LIFETIME_DAYS, demoAccounts: process.env.SEED_DEMO === "1" ? DEMO_ACCOUNTS : [] })
+);
 
 // F08, F10 – F12: danh sách, tìm kiếm không dấu, lọc, sắp xếp, phân trang
 router.get("/", async (req, res) => {

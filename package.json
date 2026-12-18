@@ -1,0 +1,10 @@
+{
+  "name": "cho-sinh-vien",
+  "private": true,
+  "description": "Chợ Sinh Viên – Nhóm 16. Lệnh build/start dùng khi triển khai lên Render.",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "npm --prefix client install && npm --prefix client run build && npm --prefix server install --omit=dev",
+    "start": "node server/src/index.js"
+  }
+}
